@@ -77,7 +77,7 @@ namespace AccessibleGuitarTabReader
             playAudio.Click += async delegate { await ReadLessonAloudAsync(); };
             stopAudio = new Button { Text = "&Stop audio", Width = 110, Enabled = false, AccessibleName = "Stop tutorial audio" };
             stopAudio.Click += delegate { StopLessonAudio(); };
-            var usingTutorials = new Button { Text = "&Using tutorials", AutoSize = true, AccessibleName = Loc.T("Using tutorials") };
+            var usingTutorials = new Button { Text = "&Using tutorials", AutoSize = true, AccessibleName = "Using tutorials" };
             usingTutorials.Click += delegate { MessageBox.Show(this, Loc.T("Ctrl+Shift+H opens Guided tutorials. Choose a lesson with Up or Down, then Tab to its text. Previous step and Next step move within the lesson; Show whole lesson displays every step. Checked practice is optional. Choose Read whole practice lesson there to read all its steps without checking your work. Alt+Tab returns to SpeakTab to try an action."), Loc.T("Using tutorials"), MessageBoxButtons.OK, MessageBoxIcon.Information); };
             if (practice != null)
             {
@@ -91,8 +91,8 @@ namespace AccessibleGuitarTabReader
             lessonActions.Controls.Add(next);
             lessonActions.Controls.Add(playAudio);
             lessonActions.Controls.Add(stopAudio);
-            var brailleReading = new Button { Text = Loc.T("Braille music reading lessons"), AutoSize = true,
-                AccessibleName = Loc.T("Braille music reading lessons"),
+            var brailleReading = new Button { Text = "Braille music reading lessons", AutoSize = true,
+                AccessibleName = "Braille music reading lessons",
                 AccessibleDescription = "Open the 22 Braille music reading lessons. Closing them returns to this Guided tutorials window and keeps your selected topic." };
             brailleReading.Click += delegate { BrailleMusicForm.ShowReadingLessons(this); };
             practiceActions.Controls.Add(brailleReading);

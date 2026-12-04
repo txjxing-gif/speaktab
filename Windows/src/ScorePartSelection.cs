@@ -305,7 +305,7 @@ namespace AccessibleGuitarTabReader
                         {
                             if (picker.ShowDialog(this) != DialogResult.OK)
                             {
-                                Loc.SetText(statusBox,Loc.T("Musical part was not changed."));
+                                Loc.SetText(statusBox,"Musical part was not changed.");
                                 eventList.Focus();
                                 return;
                             }
@@ -329,7 +329,7 @@ namespace AccessibleGuitarTabReader
             string readerPath = currentPath;
             int generation = ++openGeneration;
             loadingFile = true;
-            Loc.SetText(statusBox,Loc.T("Reading the chosen musical part. Please wait."));
+            Loc.SetText(statusBox,"Reading the chosen musical part. Please wait.");
             statusBox.Focus();
             Task<OpenResult> task = Task.Factory.StartNew(delegate
             {

@@ -185,16 +185,19 @@ namespace AccessibleGuitarTabReader
             settings.DropDownOpening += delegate { welcome.Checked = WelcomePreferences.ShowEveryTime(WelcomePreferences.DefaultPath); };
             settings.DropDownItems.Add(welcome);
 
-            var language = new ToolStripMenuItem("Language / 语言(&L)");
-            language.AccessibleDescription = "Choose the display language. English or Chinese (Simplified).";
-            var englishChoice = NewMenuItem("English (&E)", Keys.None, delegate { Loc.SetLanguage("en"); });
-            var chineseChoice = NewMenuItem("中文（简体）(&Z)", Keys.None, delegate { Loc.SetLanguage("zh-CN"); });
+            var language = new ToolStripMenuItem("Language / 语言(&L)") { Name = "InterfaceLanguage" };
+            language.AccessibleDescription = "Choose the display language. English, Italian, or Chinese (Simplified). Italian takes effect the next time SpeakTab opens.";
+            var englishChoice = NewMenuItem("English (&E)", Keys.None, delegate { SelectInterfaceLanguage("en-US"); });
+            var italianChoice = NewMenuItem("Italiano (&I)", Keys.None, delegate { SelectInterfaceLanguage("it-IT"); });
+            var chineseChoice = NewMenuItem("中文（简体）(&Z)", Keys.None, delegate { SelectInterfaceLanguage("zh-CN"); });
             language.DropDownItems.Add(englishChoice);
+            language.DropDownItems.Add(italianChoice);
             language.DropDownItems.Add(chineseChoice);
             language.DropDownOpening += delegate
             {
-                englishChoice.Checked = Loc.CurrentLanguage == "en";
-                chineseChoice.Checked = Loc.CurrentLanguage == "zh-CN";
+                englishChoice.Checked = AppLocale.Language == "en-US";
+                italianChoice.Checked = AppLocale.Language == "it-IT";
+                chineseChoice.Checked = AppLocale.Language == "zh-CN";
             };
             settings.DropDownItems.Add(language);
 

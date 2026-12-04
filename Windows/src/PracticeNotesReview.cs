@@ -49,7 +49,7 @@ namespace AccessibleGuitarTabReader {
    layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,54));layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));Controls.Add(layout);
    layout.Controls.Add(new Label{AutoSize=true,Dock=DockStyle.Fill,Text="Read notes uses Windows voice and stops the AI conversation. Stop audio ends reading aloud; F9 stops both. Escape closes this window."},0,0);
    var body=new TextBox{Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill,Text=notes,AccessibleName="Saved practice notes with passage locations"};layout.Controls.Add(body,0,1);
-   status=new TextBox{ReadOnly=true,Multiline=true,Dock=DockStyle.Fill,AccessibleName="Practice note audio status",Text=Loc.T("Ready.")};layout.Controls.Add(status,0,2);
+   status=new TextBox{ReadOnly=true,Multiline=true,Dock=DockStyle.Fill,AccessibleName="Practice note audio status",Text="Ready."};layout.Controls.Add(status,0,2);
    var buttons=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill};layout.Controls.Add(buttons,0,3);
    var read=new Button{Text="&Read notes with Windows voice (stops AI)",AutoSize=true};read.Click+=async delegate{await ReadAsync();};buttons.Controls.Add(read);
    var stop=new Button{Text="&Stop audio",AutoSize=true};stop.Click+=delegate{StopAudio();Loc.SetText(status,"Reading stopped.");};buttons.Controls.Add(stop);

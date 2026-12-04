@@ -48,21 +48,10 @@ namespace AccessibleGuitarTabReader
     //   original or its translation).
     internal static class Loc
     {
-        internal static string LanguageFilePathOverride;
-
-        private static string LanguageFilePath
-        {
-            get
-            {
-                return LanguageFilePathOverride ?? Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "AccessibleGuitarTabReader", "language.json");
-            }
-        }
-
         private static bool initialized;
 
-        // "en" or "zh-CN". Never null after Initialize().
+        // "en" or "zh-CN", derived from the single AppLocale choice.
+        // Never null after Initialize().
         internal static string CurrentLanguage { get; private set; }
 
         internal static bool IsChinese { get { Initialize(); return CurrentLanguage == "zh-CN"; } }
@@ -71,35 +60,11 @@ namespace AccessibleGuitarTabReader
         {
             if (initialized) return;
             initialized = true;
-            CurrentLanguage = LoadSavedLanguage() ?? DefaultLanguage();
-        }
-
-        private static string DefaultLanguage()
-        {
-            try
-            {
-                string name = CultureInfo.CurrentUICulture.Name;
-                if (!String.IsNullOrEmpty(name) &&
-                    name.StartsWith("zh", StringComparison.OrdinalIgnoreCase)) return "zh-CN";
-            }
-            catch { }
-            return "en";
-        }
-
-        private static string LoadSavedLanguage()
-        {
-            try
-            {
-                string path = LanguageFilePath;
-                if (!File.Exists(path)) return null;
-                string text = File.ReadAllText(path);
-                if (text.IndexOf("zh-CN", StringComparison.Ordinal) >= 0 ||
-                    text.IndexOf("zh_CN", StringComparison.Ordinal) >= 0 ||
-                    text.IndexOf("zh-Hans", StringComparison.OrdinalIgnoreCase) >= 0) return "zh-CN";
-                if (text.IndexOf("\"en\"", StringComparison.Ordinal) >= 0) return "en";
-                return null;
-            }
-            catch { return null; }
+            // One saved language choice covers English, Italian, and
+            // Chinese. English stays in effect until the user selects
+            // another language; the Windows UI culture never selects one.
+            AppLocale.LoadPreference();
+            CurrentLanguage = AppLocale.Language == "zh-CN" ? "zh-CN" : "en";
         }
 
         internal static string Normalize(string language)
@@ -114,22 +79,15 @@ namespace AccessibleGuitarTabReader
         {
             Initialize();
             string next = Normalize(language);
-            SaveLanguage(next);
+            // English and Chinese switch instantly through the same
+            // saved choice. Italian wording is applied at startup, so
+            // the menu saves an Italian change (in either direction)
+            // and asks for a restart instead of calling this.
+            AppLocale.Select(next == "zh-CN" ? "zh-CN" : "en-US");
+            AppLocale.SavePreference(AppLocale.Language);
             if (next == CurrentLanguage) return;
             CurrentLanguage = next;
             ApplyToOpenForms();
-        }
-
-        private static void SaveLanguage(string language)
-        {
-            try
-            {
-                string path = LanguageFilePath;
-                string folder = Path.GetDirectoryName(path);
-                if (!String.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
-                File.WriteAllText(path, "{\"language\":\"" + language + "\"}");
-            }
-            catch { }
         }
 
         internal static string StripAmpersand(string text)
@@ -639,6 +597,37 @@ namespace AccessibleGuitarTabReader
             accDescOriginals.Remove(control);
             accDescOriginals.Add(control, value);
             control.AccessibleDescription = T(value);
+        }
+
+        // For a name/description whose displayed text is not the Chinese
+        // dictionary form of the English (the Italian wording): store
+        // the English original for later language switches and show
+        // displayText now. A translated value must never be stored as
+        // the English original.
+        internal static void SetAccessibleName(Control control, string english, string displayText)
+        {
+            if (control == null || control.IsDisposed) return;
+            string value = english ?? String.Empty;
+            accNameOriginals.Remove(control);
+            accNameOriginals.Add(control, value);
+            control.AccessibleName = displayText ?? String.Empty;
+        }
+
+        internal static void SetAccessibleDescription(Control control, string english, string displayText)
+        {
+            if (control == null || control.IsDisposed) return;
+            string value = english ?? String.Empty;
+            accDescOriginals.Remove(control);
+            accDescOriginals.Add(control, value);
+            control.AccessibleDescription = displayText ?? String.Empty;
+        }
+
+        internal static string AccessibleNameOriginal(Control control)
+        {
+            if (control == null) return null;
+            string original;
+            if (accNameOriginals.TryGetValue(control, out original)) return original;
+            return control.AccessibleName;
         }
 
         internal static void ApplyToForm(Form form)

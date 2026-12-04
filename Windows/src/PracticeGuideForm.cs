@@ -119,7 +119,7 @@ namespace AccessibleGuitarTabReader
             var preview=new Button{Text="Test voice (Ctrl+Alt+T)",AutoSize=true,AccessibleName="Test selected voice, Control Alt T"};preview.Click+=async delegate{await TestVoiceAsync();};settings.Controls.Add(preview);previewButton=preview;
             settings.Controls.Add(new Label{Text="Speed:",AutoSize=true});speechSpeed=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=75,AccessibleName="Speech speed, Control Alt Up faster, Control Alt Down slower"};speechSpeed.Items.AddRange(new object[]{"1.0x","1.25x","1.5x","1.75x","2.0x"});speechSpeed.SelectedIndex=1;settings.Controls.Add(speechSpeed);
             handsFree=new CheckBox{Text="Restart ChatGPT question dictation after replies",Checked=true,AutoSize=true};settings.Controls.Add(handsFree);
-            liveLesson=new CheckBox{Text=Loc.T("Live AI teacher (gpt-realtime-1.5, API voice)"),Checked=true,AutoSize=true,AccessibleName="Live AI teacher"};settings.Controls.Add(liveLesson);
+            liveLesson=new CheckBox{Text="Live AI teacher (gpt-realtime-1.5, API voice)",Checked=true,AutoSize=true,AccessibleName="Live AI teacher"};settings.Controls.Add(liveLesson);
             var routing = new Label { AutoSize = true, MaximumSize = new Size(420, 0), AccessibleName = "Answer and voice model routing" }; routingLabel = routing; settings.Controls.Add(routing);
             Action refreshRouting = delegate { routing.Text = ModelRoutingDescription(); };
             windowsVoice.CheckedChanged += delegate { refreshRouting(); };
@@ -128,14 +128,14 @@ namespace AccessibleGuitarTabReader
             Shown += delegate { refreshRouting(); };
             refreshRouting();
             settings.Controls.Add(new Label{Text="Lesson microphone:",AutoSize=true});
-            lessonMicrophone=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=220,AccessibleName="Teacher microphone"};lessonMicrophone.Items.Add(Loc.T("Windows default microphone"));foreach(string device in LiveVoiceAudio.Microphones())lessonMicrophone.Items.Add(device);lessonMicrophone.SelectedIndex=0;settings.Controls.Add(lessonMicrophone);
+            lessonMicrophone=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=220,AccessibleName="Teacher microphone"};lessonMicrophone.Items.Add("Windows default microphone");foreach(string device in LiveVoiceAudio.Microphones())lessonMicrophone.Items.Add(device);lessonMicrophone.SelectedIndex=0;settings.Controls.Add(lessonMicrophone);
             RestoreVoicePreferences();
             infer=new CheckBox{Text="Allow labelled chord suggestions",Checked=suggestions,AutoSize=true};layout.Controls.Add(infer);
             question=new QuestionSendTextBox{Dock=DockStyle.Fill,AccessibleName="Ask ChatGPT",AccessibleDescription="F5 focuses this question. Enter sends."};
             ((QuestionSendTextBox)question).SendRequested+=async delegate{await AskAsync();};layout.Controls.Add(question);
             answer=new TextBox{Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill,AccessibleName="ChatGPT answer",AccessibleDescription="F6 focuses this answer.",Text=""};layout.Controls.Add(answer);
             question.TextChanged+=delegate{if(operation==null && lastAnswer.Length>0){lastAnswer="";answer.Clear();replay.Enabled=false;}};
-            status=new VoiceStatusBox{Multiline=true,ReadOnly=true,Height=80,Dock=DockStyle.Fill,AccessibleName=Loc.T("Status"),Text=Loc.T("Microphone off. F8 starts conversation. AI voice uses separate API credits; Windows voice does not.")};layout.Controls.Add(status);
+            status=new VoiceStatusBox{Multiline=true,ReadOnly=true,Height=80,Dock=DockStyle.Fill,AccessibleName="Status",Text="Microphone off. F8 starts conversation. AI voice uses separate API credits; Windows voice does not."};layout.Controls.Add(status);
             var buttons=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,WrapContents=true};layout.Controls.Add(buttons);
             converse=new Button{Text="Conversation / send (F8)",AutoSize=true};converse.Click+=async delegate{await ToggleRecordingAsync();};buttons.Controls.Add(converse);
             record=new Button{Text="Conversation / send (F8)",AutoSize=true,Visible=false};record.Click+=async delegate{await ToggleRecordingAsync();};buttons.Controls.Add(record);

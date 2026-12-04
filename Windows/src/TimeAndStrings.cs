@@ -173,7 +173,7 @@ namespace AccessibleGuitarTabReader
             eventList.EndUpdate();
             staticScoreRowsReady=true;
             if(AppLocale.Language=="it-IT"){eventList.AccessibleName="Note e accordi";eventList.AccessibleDescription="Freccia su e gi\u00f9 scorrono tutte le righe del movimento corrente. Freccia sinistra e destra seguono il pentagramma selezionato oppure scorrono tutti i movimenti. Ctrl+freccia sinistra e destra spostano di battuta. Tab legge la spiegazione completa.";listLabel.Text="Note della partitura per movimento. Su/Gi\u00f9: ogni riga del movimento. Sinistra/Destra: nuove note del pentagramma selezionato, quando disponibili.";}
-            else{Loc.SetAccessibleName(eventList,Loc.T("Notes and chords"));Loc.SetAccessibleDescription(eventList,"Up and Down move through every row at the current beat. Left and Right follow the selected staff when one is selected; otherwise they move through all beats. Ctrl Left and Right jump by measure. Tab reads the full explanation.");listLabel.Text=Loc.T("Score notes by beat. Up and Down: every row at this beat. Left and Right: new notes on the selected staff when available.");}
+            else{Loc.SetAccessibleName(eventList,"Notes and chords");Loc.SetAccessibleDescription(eventList,"Up and Down move through every row at the current beat. Left and Right follow the selected staff when one is selected; otherwise they move through all beats. Ctrl Left and Right jump by measure. Tab reads the full explanation.");listLabel.Text=Loc.T("Score notes by beat. Up and Down: every row at this beat. Left and Right: new notes on the selected staff when available.");}
         }
         private void SelectStaticScoreRows(int choiceIndex,int requestedPosition,bool focusPositions)
         {
@@ -838,8 +838,8 @@ namespace AccessibleGuitarTabReader
                     :"Corde del movimento. Su/Gi\u00f9: corde; Sinistra/Destra: pentagramma selezionato quando disponibile.";
             }
             else{
-            if(eventList.AccessibleName!="Notes and chords")Loc.SetAccessibleName(eventList,Loc.T("Notes and chords"));
-            Loc.SetAccessibleDescription(eventList,(pitchRows?Loc.T("Up and Down read simultaneous score notes at this time. "):Loc.T("Up and Down read strings at this same time. "))+Loc.T("Left and Right follow the selected staff to its next or previous new note when available; otherwise they move through score time. Ctrl Left and Right jump by measure. Tab reads the full explanation."));
+            if(Loc.AccessibleNameOriginal(eventList)!="Notes and chords")Loc.SetAccessibleName(eventList,"Notes and chords");
+            Loc.SetAccessibleDescription(eventList,(pitchRows?"Up and Down read simultaneous score notes at this time. ":"Up and Down read strings at this same time. ")+"Left and Right follow the selected staff to its next or previous new note when available; otherwise they move through score time. Ctrl Left and Right jump by measure. Tab reads the full explanation.");
             caption=pitchRows?Loc.T("Notes at this beat. Up/Down: notes; Left/Right: selected staff when available.")
                     :Loc.T("Strings at this beat. Up/Down: strings; Left/Right: selected staff when available.");
             }

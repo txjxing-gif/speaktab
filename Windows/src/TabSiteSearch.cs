@@ -36,14 +36,14 @@ namespace AccessibleGuitarTabReader
 
         private void StartSiteSearch(string engine)
         {
-            if (downloadPending != null) { Loc.SetText(statusBox, Loc.T("Finish or cancel the current download before searching again.")); return; }
+            if (downloadPending != null) { Loc.SetText(statusBox, "Finish or cancel the current download before searching again."); return; }
             string artist = artistBox.Text.Trim(), song = songBox.Text.Trim();
             SplitNaturalSearch(ref artist, ref song);
             string query = (artist + " " + song).Trim();
-            if (query.Length == 0) { Loc.SetText(statusBox, Loc.T("Enter an artist, a song title, or both.")); artistBox.Focus(); return; }
+            if (query.Length == 0) { Loc.SetText(statusBox, "Enter an artist, a song title, or both."); artistBox.Focus(); return; }
             StopSiteSearch();
             TabSource oneSource = sourceBox.SelectedItem as TabSource;
-            if(oneSource==null && !allMusicMode){Loc.SetText(statusBox,Loc.T("Choose a named source first."));return;}
+            if(oneSource==null && !allMusicMode){Loc.SetText(statusBox,"Choose a named source first.");return;}
             if (IsBrowserOnly(oneSource))
             {
                 searchGeneration++;

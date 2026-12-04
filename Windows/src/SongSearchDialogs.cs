@@ -17,7 +17,7 @@ namespace AccessibleGuitarTabReader
             panel.Controls.Add(new Label { Text = "Windows was asked to open this address. Use Alt+Tab to reach your browser. If no page opened, copy the address below into your browser. For results inside SpeakTab, use Search with AI.", AutoSize = true, MaximumSize = new Size(730, 0) });
             var text = new TextBox { Text = address, ReadOnly = true, Dock = DockStyle.Fill, AccessibleName = "Requested browser address" }; panel.Controls.Add(text);
             var row = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
-            var copy = new Button { Text = Loc.T("Copy address"), AutoSize = true }; copy.Click += delegate { try { Clipboard.SetText(address); copy.Text = "Address copied"; } catch (Exception ex) { MessageBox.Show(this, ex.Message, Loc.T("Copy address")); } };
+            var copy = new Button { Text = "Copy address", AutoSize = true }; copy.Click += delegate { try { Clipboard.SetText(address); copy.Text = "Address copied"; } catch (Exception ex) { MessageBox.Show(this, ex.Message, Loc.T("Copy address")); } };
             var close = new Button { Text = "Return to results", DialogResult = DialogResult.OK, AutoSize = true }; row.Controls.Add(copy); row.Controls.Add(close); panel.Controls.Add(row); AcceptButton = close; CancelButton = close;
         }
     }

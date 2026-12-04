@@ -808,7 +808,7 @@ namespace AccessibleGuitarTabReader
             try {if(StatePath()==null)return;var root=ReadState().DocumentElement;if(root.GetAttribute("source")!=Fingerprint()){Loc.SetText(statusBox,"No bookmarks for this version of the file.");return;}
                 var marks=new List<int>();foreach(XmlElement mark in root.GetElementsByTagName("mark")){int index;if(Int32.TryParse(mark.GetAttribute("position"),out index)&&index>=0&&index<PositionCount())marks.Add(index);}
                 if(marks.Count==0){Loc.SetText(statusBox,"No bookmarks yet. Use Bookmark this position.");return;}
-                using(var dialog=new EscapeDialog {Text=Loc.T("Saved bookmarks"),Width=650,Height=400,StartPosition=FormStartPosition.CenterParent}){
+                using(var dialog=new EscapeDialog {Text="Saved bookmarks",Width=650,Height=400,StartPosition=FormStartPosition.CenterParent}){
                     var list=new ListBox{Dock=DockStyle.Fill,AccessibleName="Saved bookmarks by measure and beat"};foreach(int index in marks)list.Items.Add(PracticeLocationLabel(index));list.SelectedIndex=0;dialog.Controls.Add(list);
                     var go=new Button{Text="Go to bookmark",Dock=DockStyle.Bottom,DialogResult=DialogResult.OK};dialog.Controls.Add(go);var cancel=new Button{Text="Cancel",Dock=DockStyle.Bottom,DialogResult=DialogResult.Cancel};dialog.Controls.Add(cancel);dialog.AcceptButton=go;dialog.CancelButton=cancel;
                     var remove=new Button{Text="Delete selected bookmark",Dock=DockStyle.Bottom,AccessibleName="Delete selected bookmark"};

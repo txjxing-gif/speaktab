@@ -28,10 +28,37 @@ namespace AccessibleGuitarTabReader
             get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SpeakTab", "note-names.txt"); }
         }
 
+        private static bool preferenceLoaded;
+
         internal static void LoadPreference()
         {
+            if (preferenceLoaded) return;
+            preferenceLoaded = true;
+            bool unifiedExists = File.Exists(PreferencePath);
             LoadPreference(PreferencePath);
+            if (!unifiedExists && LegacyChineseSelected())
+            {
+                // One-time migration: builds before the single language
+                // choice saved Chinese separately in language.json.
+                Select("zh-CN");
+                SavePreference("zh-CN");
+            }
             LoadPitchPreference(PitchPreferencePath);
+        }
+
+        private static bool LegacyChineseSelected()
+        {
+            try
+            {
+                string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AccessibleGuitarTabReader", "language.json");
+                if (!File.Exists(path)) return false;
+                string text = File.ReadAllText(path, Encoding.UTF8);
+                return text.IndexOf("zh-CN", StringComparison.Ordinal) >= 0 ||
+                    text.IndexOf("zh_CN", StringComparison.Ordinal) >= 0 ||
+                    text.IndexOf("zh-Hans", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
         }
 
         internal static void LoadPitchPreference(string path)
@@ -74,7 +101,9 @@ namespace AccessibleGuitarTabReader
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
-            Select(String.Equals(saved, "it-IT", StringComparison.OrdinalIgnoreCase) ? "it-IT" : "en-US");
+            if (String.Equals(saved, "it-IT", StringComparison.OrdinalIgnoreCase)) Select("it-IT");
+            else if (String.Equals(saved, "zh-CN", StringComparison.OrdinalIgnoreCase)) Select("zh-CN");
+            else Select("en-US");
         }
 
         internal static bool SavePreference(string value)
@@ -85,7 +114,8 @@ namespace AccessibleGuitarTabReader
         internal static bool SavePreference(string value, string path)
         {
             if (!String.Equals(value, "en-US", StringComparison.OrdinalIgnoreCase) &&
-                !String.Equals(value, "it-IT", StringComparison.OrdinalIgnoreCase))
+                !String.Equals(value, "it-IT", StringComparison.OrdinalIgnoreCase) &&
+                !String.Equals(value, "zh-CN", StringComparison.OrdinalIgnoreCase))
                 throw new ArgumentException("Unsupported SpeakTab language: " + value, "value");
             try
             {
@@ -111,6 +141,13 @@ namespace AccessibleGuitarTabReader
                 language = "it-IT";
                 return;
             }
+            if (String.Equals(value, "zh-CN", StringComparison.OrdinalIgnoreCase))
+            {
+                // Chinese display text comes from the Loc layer; AppLocale
+                // stays the single saved choice for all three languages.
+                language = "zh-CN";
+                return;
+            }
             throw new ArgumentException("Unsupported SpeakTab language: " + value, "value");
         }
 
@@ -118,7 +155,7 @@ namespace AccessibleGuitarTabReader
         {
             if (String.IsNullOrWhiteSpace(key)) throw new ArgumentException("A translation key is required.", "key");
             if (english == null) throw new ArgumentNullException("english");
-            if (language == "en-US") return english;
+            if (language != "it-IT") return english;
             string value;
             if (!Italian.Value.TryGetValue(key, out value))
                 throw new InvalidOperationException("Missing Italian SpeakTab text: " + key);
@@ -129,7 +166,7 @@ namespace AccessibleGuitarTabReader
         // The existing Alt route remains valid even when Italian uses other letters.
         internal static string MenuText(string key, string english)
         {
-            if (language == "en-US") return Text(key, english);
+            if (language != "it-IT") return Text(key, english);
             string translated = Text(key, english);
             if (translated.IndexOf('&') >= 0)
                 throw new InvalidDataException("Italian menu text must not set a new access letter: " + key);
